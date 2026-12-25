@@ -57,7 +57,7 @@ body{padding-bottom:84px}#bot{position:fixed;inset:auto 0 0 0;z-index:9;backgrou
 #form{display:block;max-width:900px}#form label{margin-top:12px}.say .big{color:var(--fill)}.line{margin:14px 0}.big3 button{flex:1 1 200px;min-height:60px;font-size:21px;background:var(--felt);color:#fff}.big3 .on{background:var(--gold);color:#22080f}
 #much{margin-top:18px}#much h3{margin-top:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{width:100%;margin-top:14px;min-height:56px;font-size:21px}
 .did button{flex:1 1 110px;min-height:60px;font-size:21px}.did .go{background:var(--gold);color:#22080f}.did small{display:block;font:600 13px/1 'Sofia Sans',sans-serif}.own span{display:flex;gap:8px;max-width:320px}.own button{flex:none;margin-top:2px}
-[data-step=move] #deck{pointer-events:none}[data-step=move] #dt{font-size:22px}#late{margin-top:14px}.seg:empty{display:none}
+[data-step=move] #deck{pointer-events:none}[data-step=move] #dt{font-size:22px}#late{margin-top:14px}.modes{flex-wrap:nowrap}.modes button{flex:1 1 0;min-height:48px;padding:0 4px}[data-step=setup] .on-setup{display:block!important}[data-step=setup] :is(#prog,.slots,#odds,#setup,#det,#next){display:none!important}[data-step=setup] .top{margin-bottom:0}#game h3{margin-top:22px}#gerr{color:var(--fill);font-weight:700;min-height:1.5em;margin-top:10px}.seg:empty{display:none}
 [data-step=cards] #det,[data-step=act] #det,[data-step=after] #det,[data-step=end] #det{display:none}#learn>summary{padding:18px max(16px,4vw);font:800 24px/1.2 'Sofia Sans Condensed',sans-serif;border-top:1px solid var(--line)}
 </style></head><body>
 <div class="band felt"><div class="in">
@@ -67,6 +67,13 @@ body{padding-bottom:84px}#bot{position:fixed;inset:auto 0 0 0;z-index:9;backgrou
   <div id="odds"><div class="bar" id="bar"><i></i><b></b></div><p id="eqt" style="font-size:15px"></p></div>
 </div></div>
 <div class="band" id="stage"><form class="in" id="form">
+  <section class="on-setup" id="game"><h2>Set up your game</h2><p id="gwhy"></p>
+    <label>Buy-in (the chips or money you start with)<input id="gbuy" type="number" inputmode="decimal" min="0" step="any" placeholder="200"></label>
+    <div class="pair"><label>Small blind<input id="gsb" type="number" inputmode="decimal" min="0" step="any" placeholder="1"></label><label>Big blind<input id="gbb" type="number" inputmode="decimal" min="0" step="any" placeholder="2"></label></div>
+    <h3>How many players, counting you?</h3><div class="seg" id="gseats"></div>
+    <h3>Where are you sitting for the first hand?</h3><div class="seg" id="gseat"></div><p class="note">After this, your seat moves by itself each hand.</p>
+    <h3>How good are the other players?</h3><div class="seg modes"></div><p class="note about"></p>
+    <p id="gerr" role="alert"></p><button type="button" class="go wide" id="gstart">Start playing</button></section>
   <section class="on-move"><div class="say" id="say" aria-live="polite"></div>
     <h3 style="margin-top:18px">What did you do?</h3><div class="seg did" id="did"></div>
     <label class="own">Different amount<span><input id="mine" type="number" inputmode="decimal" min="0" step="any"><button type="button" id="mineok">Bet this</button></span></label></section>
@@ -84,11 +91,14 @@ body{padding-bottom:84px}#bot{position:fixed;inset:auto 0 0 0;z-index:9;backgrou
     <div class="inner">
       <div class="w">Where you sit. It moves by itself each hand.<div class="seg" id="seat"></div></div>
       <div class="w">Players at the table<div class="seg" id="seats"></div></div>
-      <div class="w">Your main opponent<div class="seg" id="style"></div></div>
+      <div class="w">How good are the players?<div class="seg modes"></div><p class="note about"></p></div>
+      <div class="w">Does the player you are up against stand out?<div class="seg" id="style"></div></div>
       <label>Chips you have left<input id="stack" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label>Small blind<input id="sb" type="number" inputmode="decimal" min="0" step="any"></label>
       <label>Big blind<input id="bb" type="number" inputmode="decimal" min="0" step="any"></label>
       <label class="w">Type cards<input id="typed" placeholder="AhKd Qh7h2c" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <div class="ck w"><label><input type="checkbox" id="ip">I act last after the flop</label><label><input type="checkbox" id="live">In-person game (bigger raises)</label><label><input type="checkbox" id="ante">Everyone pays an ante</label><label><input type="checkbox" id="icm">Tournament, almost in the prizes</label></div>
+      <div class="w"><button type="button" id="newgame">Start a new game</button></div>
     </div></details>
 </form></div>
 <div class="band pan" id="det"><div class="in two">
@@ -106,7 +116,7 @@ body{padding-bottom:84px}#bot{position:fixed;inset:auto 0 0 0;z-index:9;backgrou
 <div class="band pan"><div class="in"><h2>What famous hands teach</h2><p class="note">From written hand reports, not video. Televised hands are picked for drama, so they make big bluffs look more common than they should be.</p><div class="cols" id="pros"></div></div></div>
 <div class="band"><div class="in"><h2>How it decides</h2><div class="cols">
   <div><h3>Odds</h3><p>Turn and river odds against one player count every possible card. Other spots deal random hands until the result settles within about half a point.</p></div>
-  <div><h3>Opponent hands</h3><p>Their range comes from the player type you pick. When they bet, stronger hands and draws count more. These weights are estimates, and a wrong player type gives a wrong answer.</p></div>
+  <div><h3>Opponent hands</h3><p>Their range comes from the mode you pick (bots, intermediate or pretty good), or from one player’s type if you set it. When they bet, stronger hands and draws count more. These weights are estimates, and a wrong player type gives a wrong answer.</p></div>
   <div><h3>Preflop</h3><p>Opening charts: <a href="https://www.pokerskill.com/charts/opening-ranges/">PokerSkill</a> for up to six players, <a href="https://pokercoaching.com/preflop-charts/">PokerCoaching</a> for seven or more, and its <a href="https://pokercoaching.com/push-fold-charts/">shove charts</a> at 12 big blinds or less. Ranges against raises are reconstructed from published frequencies.</p></div>
   <div><h3>After the flop</h3><p>Pot odds first, then bet sizes by board type, following <a href="https://blog.gtowizard.com/flop-heuristics-ip-c-betting-in-cash-games/">GTO Wizard</a> and <a href="https://upswingpoker.com/stack-to-pot-ratio/">Upswing</a>. It is a set of rules, not a solver, and close spots can go either way.</p></div>
 </div></div></div></details>
@@ -385,19 +395,30 @@ const Strat = (() => {
     }
   };
   const STYLES = {
-    unknown: { n: 'Unknown player', play: 30, raise: 12, three: 5, four: 2.2, bluff: .2 },
-    station: { n: 'Calls everything', play: 40, raise: 9, three: 3, four: 1.5, bluff: .06 },
-    nit: { n: 'Very tight', play: 15, raise: 9, three: 3, four: 1.5, bluff: .08 },
+    // play, raise, three, four: % of hands. bluff: how often weak hands bet. call: how often weak hands call a bet (default: half of bluff).
+    // sticky: do not bluff them. fat: bet bigger for value. honest: their raises mean it. tough: harder to win pots out of position.
+    unknown: { n: 'Same as the others', play: 30, raise: 12, three: 5, four: 2.2, bluff: .2 },
+    bots: { n: 'Bots', play: 50, raise: 10, three: 3, four: 1.5, bluff: .1, call: .4, sticky: 1, fat: 1, honest: 1, open: 1 },
+    mid: { n: 'Intermediate', play: 30, raise: 13, three: 5, four: 2.2, bluff: .2 },
+    good: { n: 'Pretty good', play: 24, raise: 20, three: 8, four: 3.5, bluff: .35, tough: 1, open: -.5 },
+    station: { n: 'Calls everything', play: 40, raise: 9, three: 3, four: 1.5, bluff: .06, call: .5, sticky: 1, fat: 1, honest: 1, open: 1 },
+    nit: { n: 'Very tight', play: 15, raise: 9, three: 3, four: 1.5, bluff: .08, honest: 1 },
     tag: { n: 'Solid regular', play: 21, raise: 17, three: 7, four: 3, bluff: .25 },
     lag: { n: 'Loose, aggressive', play: 32, raise: 26, three: 10, four: 5, bluff: .45 },
-    maniac: { n: 'Maniac', play: 55, raise: 35, three: 16, four: 8, bluff: .7 },
-    any: { n: 'Any two cards', play: 100, raise: 100, three: 100, four: 100, bluff: 1 }
+    maniac: { n: 'Maniac', play: 55, raise: 35, three: 16, four: 8, bluff: .7, wild: 1 },
+    any: { n: 'Any two cards', play: 100, raise: 100, three: 100, four: 100, bluff: 1, sticky: 1 }
+  };
+  // Whole-table modes. The person picks one, and can still single out one player with a style above.
+  const MODES = {
+    bots: 'Really bad players who call too much. Bet bigger with good hands, and don’t bluff.',
+    mid: 'They know the basics. Normal bet sizes, and a bluff now and then.',
+    good: 'They raise more and bluff more. Fold less to their bets when you have something.'
   };
   const seats = n => SEATS.slice(9 - n);
   const PLAIN = { UTG: 'First to act', 'UTG+1': 'Second to act', MP: 'Early middle', LJ: 'Middle', HJ: 'Late middle', CO: 'Right before dealer', BTN: 'Dealer', SB: 'Small blind', BB: 'Big blind' };
   const plain = (s, n) => n >= 5 && s === SEATS[9 - n] ? 'First to act' : n === 2 && s === 'SB' ? 'Dealer' : PLAIN[s];
   const seatName = (s, n) => n >= 6 && s === SEATS[9 - n] ? 'UTG' : n === 2 && s === 'SB' ? 'Button (SB)' : s;
-  const posted = (seat, bb) => seat === 'BB' ? bb : seat === 'SB' ? bb / 2 : 0;
+  const posted = (seat, bb, sb = bb / 2) => seat === 'BB' ? bb : seat === 'SB' ? sb : 0;
   const open = (seat, n) => n === 2 ? P.topPct(80) : P.range((n <= 6 ? OPEN6 : OPEN9)[seat] || SB);
   function push(seat, stack, ante) {
     const T = ante ? PUSH.ante : PUSH.none, lo = T.filter(r => r[0] <= stack).pop() || T[0], hi = T.find(r => r[0] >= stack) || T[3], i = SEATS.indexOf(seat) + 1;
@@ -412,7 +433,7 @@ const Strat = (() => {
       let p = st.play;
       if (pre && i === 0) p = s.act === 'early' ? st.raise * .75 : s.act === 'late' ? Math.min(100, st.raise * 1.4) : s.act === 'three' ? st.three : s.act === 'four' ? st.four : p;
       const l = pre || !line || i > 0 ? '' : s.call > 0 ? (s.act === 'raised' ? 'raise' : 'bet') : 'bet';
-      out.push(P.combos(P.topPct(p), board, dead, l, frac, s.call > 0 ? st.bluff : Math.max(.12, st.bluff * .5)));
+      out.push(P.combos(P.topPct(p), board, dead, l, frac, s.call > 0 ? st.bluff : st.call || Math.max(.12, st.bluff * .5)));
     }
     return out;
   }
@@ -431,7 +452,7 @@ const Strat = (() => {
     return s.board.length < 3 ? pre() : post();
 
     function pre() {
-      const h = P.label(...s.hero), seat = s.seat, put = posted(seat, bb), deep = (s.stack + put) / bb, has = t => t && P.range(t).has(h);
+      const h = P.label(...s.hero), seat = s.seat, put = posted(seat, bb, s.sb), deep = (s.stack + put) / bb, has = t => t && P.range(t).has(h);
       const oop = seat === 'SB' || seat === 'BB', late = seat === 'CO' || seat === 'BTN', pair = h.length === 2;
       const allIn = call >= s.stack * .6;
       if (s.act === 'fold') {
@@ -441,16 +462,17 @@ const Strat = (() => {
           why.push(`You only have ${Math.round(deep)} big blinds, so go all in or fold. From your seat, go all in with about the best ${Math.round(p)}% of hands.`, y ? `${h} is in that group.` : `${h} is outside it.`);
           return done(y ? 'All in' : 'Fold', y ? s.stack : 0, '');
         }
-        const r = open(seat, s.seats), y = r.has(h), x = (seat === 'SB' && s.seats > 2 ? 3 : 2.5) + (s.live ? 1 : 0);
+        const r = open(seat, s.seats), y = r.has(h), x = Math.max(2.5, (seat === 'SB' && s.seats > 2 ? 3 : 2.5) + (s.live ? 1 : 0) + (st.open || 0));
         why.push(`When everyone folds to you in this seat, good players raise about ${Math.round(P.pctOf(r))}% of hands.`, y ? `${h} is one of them. Raise instead of just calling, so you can win right away.` : `${h} is not one of them. Wait for a better hand.`);
         if (!y) return done('Fold', 0, '');
+        if (st.fat) why.push('Go bigger than usual, because these players call anyway.');
         const [v, a] = size('Raise to', x * bb); return done(v, a, '');
       }
       if (s.act === 'limp' || s.act === 'limp2') {
         const many = s.act === 'limp2', r = many ? '99+,AJs+,KQs,AQo+' : oop ? '88+,ATs+,KJs+,AJo+,KQo' : late ? '55+,A2s+,K9s+,Q9s+,J9s+,T9s,98s,ATo+,KTo+,QJo' : '77+,ATs+,KJs+,QJs,AJo+,KQo';
         if (has(r)) {
           why.push(`${h} is strong enough to raise here.`, 'People who just call usually have weak hands. Raise big so they pay up or leave.');
-          const [v, a] = size('Raise to', ((s.live ? 4 : 3) + (many ? 2 : 1) + (oop ? 1 : 0)) * bb); return done(v, a, '');
+          const [v, a] = size('Raise to', ((s.live ? 4 : 3) + (many ? 2 : 1) + (oop ? 1 : 0) + (st.fat ? 1 : 0)) * bb); return done(v, a, '');
         }
         if (seat === 'BB') { why.push(`${h} is not worth a raise here, but the flop is free.`); return done('Check', 0, ''); }
         if (late && has('66-22,87s-54s,T9s,98s,A9s-A2s') || seat === 'SB' && P.topPct(45).has(h)) { why.push(`${h} can flop something big for a small price.`, 'Continue after the flop only when you hit hard.'); return done('Call', call, ''); }
@@ -462,21 +484,21 @@ const Strat = (() => {
         return done(y ? 'Call' : 'Fold', y ? call : 0, '', eqL - req);
       }
       if (s.act === 'three' || s.act === 'four') {
-        const four = s.act === 'four', nit = s.style === 'nit' || s.style === 'station', early = !late && !oop;
-        const jam = four ? (nit ? 'KK+' : 'QQ+,AKs,AKo') : early ? 'KK+,AKs' + (nit ? '' : ',A5s') : 'QQ+,AKs,AKo' + (nit ? '' : ',A5s-A4s');
-        const flat = four ? (s.ip ? (nit ? 'QQ,AKs' : 'JJ-TT,AQs,KQs') : '') : early ? 'QQ-TT,AQs-AJs,KQs,AKo' : s.ip ? 'JJ-66,AQs-ATs,KQs-KTs,QJs-QTs,JTs,T9s,98s,87s,76s,AQo,KQo' : 'JJ-88,AQs-AJs,KQs,QJs,JTs,AQo';
+        const four = s.act === 'four', nit = st.honest, early = !late && !oop;
+        const jam = nit ? 'KK+' : four ? 'QQ+,AKs,AKo' : early ? 'KK+,AKs,A5s' : 'QQ+,AKs,AKo,A5s-A4s';
+        const flat = four ? (s.ip ? (nit ? 'QQ,AKs' : 'JJ-TT,AQs,KQs') : '') : nit ? 'QQ-66,AQs+,KQs,AKo' : early ? 'QQ-TT,AQs-AJs,KQs,AKo' : s.ip ? 'JJ-66,AQs-ATs,KQs-KTs,QJs-QTs,JTs,T9s,98s,87s,76s,AQo,KQo' : 'JJ-88,AQs-AJs,KQs,QJs,JTs,AQo';
         if (has(jam)) { why.push(four ? `${h} is strong enough to play for stacks against a 4-bet.` : `${h} re-raises here${h[2] === 's' && h[0] === 'A' && h[1] < '6' ? ' as an occasional bluff: your ace makes their aces less likely' : ' for value'}.`); const [v, a] = four ? ['All in', s.stack] : size('Raise to', (call + (s.mine || (s.act === 'four' ? 3 : 1) * (s.live ? 3.5 : 2.5) * bb)) * (s.ip ? 2.3 : 2.5)); return done(v, a, ''); }
         if (has(flat)) {
           if (pair && 'TJQKA'.indexOf(h[0]) < 0 && s.stack / call < (s.ip ? 15 : 20)) { why.push(`You flop a set about 1 time in 8.5. Stacks are only ${Math.round(s.stack / call)}x the call; you want ${s.ip ? 15 : 20}x.`); return done('Fold', 0, ''); }
-          why.push(`${h} plays well enough to see a flop, but re-raising folds out the hands you beat.`); return done('Call', call, '');
+          why.push(nit ? `Players like this only re-raise with great hands. ${h} is good enough to see a flop, but not to raise again.` : `${h} plays well enough to see a flop, but re-raising folds out the hands you beat.`); return done('Call', call, '');
         }
         why.push(`A re-raise is a strong range. ${h} is behind or dominated too often.`); return done('Fold', 0, '');
       }
-      const g = VS[s.act], big = (call + put) / bb > 2.8, [three, flat] = g[seat === 'BB' && big ? 'BB3' : seat] || g.mid, x = call + put;
-      why.push(`Someone raised to about ${money(x / bb)} big blinds from ${s.act === 'early' ? 'an early' : 'a late'} seat${s.act === 'early' ? ', which usually means a strong hand' : ', where people raise lighter'}.`);
+      const g = VS[st.honest ? 'early' : s.act], big = (call + put) / bb > 2.8, [three, flat] = g[seat === 'BB' && big ? 'BB3' : seat] || g.mid, x = call + put;
+      why.push(`Someone raised to about ${money(x / bb)} big blinds from ${s.act === 'early' ? 'an early' : 'a late'} seat${s.act === 'early' ? ', which usually means a strong hand' : st.honest ? ', but players like this rarely raise without a strong hand' : ', where people raise lighter'}.`);
       if (has(three)) {
         const bl = h[2] && !has('88+,ATs+,KTs+,QTs+,AJo+,KQo');
-        if (bl && (s.style === 'station' || s.style === 'any')) { why.push(`${h} is only a bluff re-raise, and this player does not fold.`); }
+        if (bl && st.sticky) { why.push(`${h} is only a bluff re-raise, and this player does not fold.`); }
         else {
           why.push(bl ? `${h} works as a bluff re-raise: it blocks strong hands and plays fine if called.` : `${h} re-raises for value.`);
           if (deep <= 20) return done('All in', s.stack, '');
@@ -496,13 +518,13 @@ const Strat = (() => {
       const r = P.read(s.hero, s.board), t = P.texture(s.board), n = s.opps, river = s.board.length === 5, spr = s.stack / s.pot, i = Math.min(n, 4) - 1, left = 52 - 2 - s.board.length;
       const drawText = r.draws.join(' and ');
       if (call > 0) {
-        const real = eqL * (river || call >= s.stack || s.ip ? 1 : .93), edge = real - req, big = s.call / Math.max(s.pot - s.call, 1);
+        const real = eqL * (river || call >= s.stack || s.ip ? 1 : st.tough ? .88 : .93), edge = real - req, big = s.call / Math.max(s.pot - s.call, 1);
         why.push(`Calling pays if you win more than ${pc(req)} of the time. Against the hands that bet like this, you win about ${pc(eqL)}.`);
         const strong = eqL >= [.7, .58, .5, .45][i] && r.tier >= (river || s.act === 'raised' ? 4 : 3) && (!river || eqL > .8) && (r.tier > 3 || spr < 1 || s.board.length === 3 && big <= .7 && s.call * 3.3 < s.stack * .4); // one pair does not raise big bets
         if (strong && call < s.stack) {
           const [v, a] = size('Raise to', s.call * (s.ip ? 2.8 : 3.3)); why.push(`${r.text} beats plenty of hands that will pay you off.`); return done(v, a, '', edge);
         }
-        if (!river && r.outs >= 12 && n === 1 && s.act !== 'raised' && !['station', 'maniac', 'any'].includes(s.style) && spr > .5) {
+        if (!river && r.outs >= 12 && n === 1 && s.act !== 'raised' && !st.sticky && !st.wild && spr > .5) {
           const [v, a] = size('Raise to', s.call * 3); why.push(`With a ${drawText} you can win two ways: they fold now, or you hit. Calling is fine too.`); return done(v, a, '', edge);
         }
         if (edge > .02) { why.push(river ? `${r.text} beats enough of their bluffs and weaker bets.` : 'Raising would mostly make worse hands fold, so just call.'); return done('Call', call, '', edge); }
@@ -512,48 +534,49 @@ const Strat = (() => {
           why.push(`Your ${drawText} hits ${pc(E)} of the time on the next card. You would need to win ${money(W)} more after hitting, which is too much.`);
         }
         if (edge > -.02) { why.push('This one is close. Fold against someone who rarely bluffs, call against someone who bluffs a lot.'); return done(st.bluff >= .25 ? 'Call' : 'Fold', st.bluff >= .25 ? call : 0, 'Close', edge); }
-        why.push(big > .9 ? 'Big bets from most players mean a strong hand.' : `${r.text} is behind too much of what they bet.`);
+        why.push(st.honest ? 'Players like this rarely bluff, so believe the bet.' : big > .9 ? 'Big bets from most players mean a strong hand.' : `${r.text} is behind too much of what they bet.`);
         return done('Fold', 0, '', edge);
       }
       let f = river ? .7 : s.board.length === 4 ? .66 : { dry: .33, paired: .33, monotone: .33, low: .5, wet: .66 }[t.kind];
-      if (s.style === 'station') f = Math.min(1, f + .25); if (n > 1 && f > .5) f = .5;
+      if (st.fat) f = Math.min(1, f + .25); else if (n > 1 && f > .5) f = .5;
       const bet = k => size('Bet', Math.max(s.bb, s.pot * k));
-      const max = eqL < .48 ? eqL / (1 - 2 * eqL) : 9, after = max > 2 ? 'If you check and they bet, you can call any normal size.' : max > .15 ? `If you check and they bet, call up to about ${pc(max)} of the pot.` : 'If you check and they bet, fold.';
+      const max = eqL < .48 ? eqL / (1 - 2 * eqL) : 9, draw = !river && r.outs >= 8, after = st.honest ? (draw ? 'If you check and they bet, call unless the bet is bigger than the pot.' : r.tier >= 3 ? 'If you check and they bet a normal amount, call.' : 'If you check and they bet big, believe them and fold.') : max > 2 ? 'If you check and they bet, you can call any normal size.' : max > .15 ? `If you check and they bet, call up to about ${pc(max)} of the pot.` : 'If you check and they bet, fold.';
       if (r.text.startsWith('The board')) { why.push('The best hand is on the board, so everyone still in will most likely split the pot. Betting gains nothing.'); return done('Check', 0, ''); }
       if (r.tier >= 2 && eq >= [.6, .48, .4, .35][i] && eqL >= [.5, .4, .33, .28][i]) {
         if (spr <= 1 && (!river || r.tier > 3)) { why.push(`${r.text} is good enough to play for stacks: there is less than a pot-sized bet left.`); return done('All in', s.stack, ''); }
-        if (river) f = eqL < .6 ? .33 : r.tier === 3 ? Math.min(f, .5) : f;
-        why.push(`${r.text} is ahead about ${pc(eqL)} of the time even against the hands that call.`, { dry: 'The board is dry, so a small bet gets called by worse hands.', paired: 'Paired boards miss most hands, so a small bet does the job.', monotone: 'Three of a suit: keep it small.', low: 'Medium size protects you from overcards.', wet: 'The board has draws. Bet bigger and make them pay.' }[t.kind]);
-        if (river) why.pop(); const [v, a] = bet(f); return done(v, a, '');
+        if (river) f = eqL < .6 ? .33 : r.tier === 3 ? Math.min(f, st.fat ? .75 : .5) : f;
+        why.push(`${r.text} is ahead about ${pc(eqL)} of the time even against the hands that call.`, st.fat ? 'These players call with almost anything, so bet bigger than usual.' : { dry: 'The board is dry, so a small bet gets called by worse hands.', paired: 'Paired boards miss most hands, so a small bet does the job.', monotone: 'Three of a suit: keep it small.', low: 'Medium size protects you from overcards.', wet: 'The board has draws. Bet bigger and make them pay.' }[t.kind]);
+        if (river && !(st.fat && f > .5)) why.pop(); const [v, a] = bet(f); return done(v, a, '');
       }
-      if (!river && r.outs >= 8 && n <= 2 && !['station', 'any'].includes(s.style)) {
-        const [v, a] = bet(Math.min(f, .66)); why.push(`Your ${drawText} can win now if they fold, or later if you hit.`, `The bet needs folds only ${pc(Math.max(0, (a - eqL * (s.pot + 2 * a)) / (s.pot + a - eqL * (s.pot + 2 * a))))} of the time to break even.`); return done(v, a, '');
+      if (!river && r.outs >= 8 && n <= 2 && !st.sticky) {
+        const [v, a] = bet(Math.min(f, .66)); why.push(`Your ${drawText} can win now if they fold, or later if you hit.`, eqL * (s.pot + 2 * a) >= a ? 'Even when they call, you win often enough that the bet does not cost you.' : `The bet needs folds only ${pc((a - eqL * (s.pot + 2 * a)) / (s.pot + a - eqL * (s.pot + 2 * a)))} of the time to break even.`); return done(v, a, '');
       }
-      if (s.board.length === 3 && n === 1 && s.ip && (t.kind === 'dry' || t.kind === 'paired') && s.style !== 'station' && s.style !== 'any' && r.tier < 2) {
+      if (s.board.length === 3 && n === 1 && s.ip && (t.kind === 'dry' || t.kind === 'paired') && !st.sticky && r.tier < 2) {
         const [v, a] = bet(.33); why.push('This board misses most hands. If you raised before the flop, a small bet takes it often enough.', `It needs folds ${pc(a / (s.pot + a))} of the time with no other way to win. If you just called before the flop, check.`); return done(v, a, 'If you raised preflop');
       }
-      why.push(r.tier >= 1 || eq > .45 ? `${r.text} can win at showdown, but few worse hands would call a bet.` : `${r.text} is weak here${n > 1 ? ', and bluffing several players rarely works' : ''}.`, after);
+      why.push(draw && r.tier < 2 ? `Your ${drawText} can see the next card for free.${st.sticky ? ' Betting won’t make these players fold.' : ''}` : r.tier >= 1 || eq > .45 ? `${r.text} can win at showdown, but few worse hands would call a bet.` : `${r.text} is weak here${st.sticky ? ', and bluffing does not work on players who call everything' : n > 1 ? ', and bluffing several players rarely works' : ''}.`, after);
       return done('Check', 0, '');
     }
   }
-  return { SEATS, STYLES, seats, seatName, plain, posted, open, opponents, advise, money };
+  return { SEATS, STYLES, MODES, seats, seatName, plain, posted, open, opponents, advise, money };
 })();
 </script>
 <script>{
 const P = Poker, T = Strat, $ = i => document.getElementById(i), SU = ['♣', '♦', '♥', '♠'], SC = ['k0', 'd', 'h', 's'];
-const NUM = ['pot', 'call', 'stack', 'bb'], KEY = 'holdem-pro-1';
+const NUM = ['pot', 'call', 'stack', 'sb', 'bb'], KEY = 'holdem-pro-1';
 const PRE = { fold: 'Everyone folded to me', limp: 'One player just called', limp2: 'Two or more just called', early: 'Raised from an early seat', late: 'Raised from a late seat', three: 'I raised and got re-raised', four: 'I re-raised and got raised again' };
 const POST = { check: 'Checked to me, or I act first', bet: 'They bet', raised: 'I bet and they raised' };
 const c = t => P.parse(t);
-let S = { step: 'cards', cards: Array(7).fill(null), sel: 0, seats: 6, seat: 'BTN', opps: 1, style: 'unknown', bb: 2, stack: 200, pot: 3, call: 2, act: 'fold', ip: true, live: true, ante: false, icm: false };
+let S = { step: 'cards', cards: Array(7).fill(null), sel: 0, seats: 6, seat: 'BTN', opps: 1, mode: 'mid', style: 'unknown', sb: 1, bb: 2, stack: 200, pot: 3, call: 2, act: 'fold', ip: true, live: true, ante: false, icm: false };
 const SITE = /\.github\.io$/.test(location.hostname); // the question bot needs Claude, so the public website runs without it
 if (SITE) { $('bot').hidden = true; document.body.style.paddingBottom = 0; }
 let chart = 'BTN', tok = 0, last = null;
 const hist = [];
 const valid = s => s && Array.isArray(s.cards) && s.cards.length === 7 && T.STYLES[s.style] && T.seats(s.seats).includes(s.seat);
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const board = () => S.cards.slice(2).filter(x => x !== null), hero = () => S.cards.slice(0, 2).filter(x => x !== null);
-const spec = () => { const b = board(); return { ...S, hero: hero(), board: b.length < 3 ? [] : b }; };
+const eff = () => S.style === 'unknown' ? S.mode : S.style; // the one player picked, or else the table mode
+const spec = () => { const b = board(); return { ...S, style: eff(), hero: hero(), board: b.length < 3 ? [] : b }; };
 const post = () => board().length >= 3;
 const push = () => { hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); };
 const esc = t => String(t).replace(/[&<>"']/g, x => '&#' + x.charCodeAt(0) + ';');
@@ -561,8 +584,8 @@ const pct = (x, d = 0) => { const v = x * 100; return v > 0 && v < .1 ? '<0.1%' 
 
 // Fill in the usual pot and price for a preflop spot; the person can overwrite them
 function prefill() {
-  const b = S.bb, me = T.posted(S.seat, b), o = S.live ? 3.5 : 2.5, an = S.ante ? b : 0;
-  const [pot, to] = { fold: [1.5, 1], limp: [2.5, 1], limp2: [3.5, 1], early: [1.5 + o, o], late: [1.5 + o, o], three: [1.5 + o * 4.5, o * 3.5 ], four: [1.5 + o * 10.5, o * 7.5] }[S.act];
+  const b = S.bb, me = blind(), o = S.live ? 3.5 : 2.5, an = S.ante ? b : 0, k = (S.sb + b) / b; // k = both blinds, in big blinds
+  const [pot, to] = { fold: [k, 1], limp: [k + 1, 1], limp2: [k + 2, 1], early: [k + o, o], late: [k + o, o], three: [k + o * 4.5, o * 3.5 ], four: [k + o * 10.5, o * 7.5] }[S.act];
   S.pot = +(pot * b + an).toFixed(2);
   S.call = +(S.act === 'three' ? o * 2.5 * b : S.act === 'four' ? o * 4.5 * b : Math.max(0, to * b - me)).toFixed(2);
 }
@@ -577,10 +600,18 @@ function put(card) {
   push(); const b = board().length; S.demo = false; S.cards[i] = card; S.sel = nextSel(); street(b); S.step = dealt(); draw();
 }
 function clear(i) { push(); const b = board().length; S.cards[i] = null; S.sel = i; if (board().length < 3) street(b); S.step = 'cards'; draw(); }
-function newHand() {
-  push(); const l = T.seats(S.seats); S.seat = l[(l.indexOf(S.seat) - 1 + l.length) % l.length]; S.ip = S.seat === 'BTN' || S.seat === 'CO';
-  S.cards = Array(7).fill(null); S.sel = 0; S.act = 'fold'; S.demo = S.wait = false; S.opps = 1; S.step = 'cards'; S.mine = S.base = S.theirs = 0; S.pend = null; chart = S.seat; if (S.stack < S.bb) S.stack = 100 * S.bb; S.stack = +(S.stack - T.posted(S.seat, S.bb)).toFixed(2); prefill(); draw();
+const blind = () => T.posted(S.seat, S.bb, S.sb), lastToAct = () => S.seat === 'BTN' || S.seat === 'CO' || S.seats === 2 && S.seat === 'SB';
+function deal() { // clear the table and post my blind
+  S.cards = Array(7).fill(null); S.sel = 0; S.act = 'fold'; S.demo = S.wait = false; S.opps = 1; S.step = 'cards'; S.mine = S.base = S.theirs = 0; S.pend = null; S.ip = lastToAct(); chart = S.seat;
+  S.stack = +Math.max(0, S.stack - blind()).toFixed(2); prefill();
 }
+function newHand() {
+  push(); const l = T.seats(S.seats); S.seat = l[(l.indexOf(S.seat) - 1 + l.length) % l.length];
+  if (S.stack < S.bb) { S.bust = !!S.game; S.spent = (S.spent || 0) + (S.buyin || 0); S.stack = S.buyin || 100 * S.bb; }
+  deal(); if (!S.game || S.bust) S.step = 'setup'; draw();
+}
+// S.game = setup done, S.buyin = this buy-in, S.spent = earlier buy-ins already lost, S.bust = out of chips
+const net = () => S.stack + blind() - S.buyin - (S.spent || 0);
 
 function face(x, i) {
   const on = S.step === 'cards' && i === S.sel && x === null ? ' on' : '';
@@ -604,8 +635,8 @@ function deck(nx, base) {
   }).join('');
   const b = board().length;
   const mv = S.step === 'move', left = 3 - b; $('dk').hidden = mv && b !== 3 && b !== 4;
-  $('dt').textContent = mv ? (b === 3 ? 'Your win chance for each turn card' : 'Your win chance for each river card') : hero().length < 2 ? (hero().length ? 'Now tap your second card' : 'You just got dealt. Tap your two cards.') : b < 3 ? `The flop is out. Tap ${left === 3 ? 'the three cards' : left === 2 ? 'two more cards' : 'one more card'}.` : b === 3 ? 'Tap the turn card' : b === 4 ? 'Tap the river card' : 'All cards are out';
-  $('dn').textContent = nx ? 'Gold cards help you, grey ones hurt.' : hero().length ? 'Wrong card? Tap it at the top to take it back.' : SITE ? 'Set your seat and chips under Table and opponent.' : 'You can also type or say your hand to the bot below, or send it a photo.';
+  $('dt').textContent = mv ? (b === 3 ? 'Your win chance for each turn card' : 'Your win chance for each river card') : hero().length < 2 ? (hero().length ? 'Tap your second card' : 'Tap your two cards') : b < 3 ? `The flop is out. Tap ${left === 3 ? 'the three cards' : left === 2 ? 'two more cards' : 'one more card'}.` : b === 3 ? 'Tap the turn card' : b === 4 ? 'Tap the river card' : 'All cards are out';
+  $('dn').textContent = nx ? 'Gold cards help you, grey ones hurt.' : hero().length ? 'Wrong card? Tap it at the top to take it back.' : (S.game ? `You have ${T.money(S.stack + blind())} chips, ${Math.abs(net()) < .01 ? 'the same as you put in' : (net() > 0 ? 'up ' : 'down ') + T.money(Math.abs(net()))}. ` : '') + (SITE ? '' : 'You can also type or say your hand to the bot below, or send it a photo.');
 }
 
 function calc() {
@@ -675,7 +706,7 @@ const near = x => { const st = S.bb >= 1 ? (x >= 20 ? 1 : .5) : S.bb / 2; return
 const r2 = x => +Math.max(0, x).toFixed(2);
 const btns = (id, list, cur) => { $(id).innerHTML = list.map(([v, t]) => `<button type="button" data-v="${esc(v)}" class="${String(v) === String(cur) ? 'on' : ''}">${esc(t)}</button>`).join(''); };
 const raised = () => S.act === 'early' || S.act === 'late', over = () => ['three', 'four', 'raised'].includes(S.act);
-const already = () => { const o = (S.live ? 3.5 : 2.5) * S.bb; return post() ? 0 : S.mine || (S.act === 'three' ? o : S.act === 'four' ? o * 3 : T.posted(S.seat, S.bb)); };
+const already = () => { const o = (S.live ? 3.5 : 2.5) * S.bb; return post() ? 0 : S.mine || (S.act === 'three' ? o : S.act === 'four' ? o * 3 : blind()); };
 let shown = '';
 function dealt() { // which step follows once cards are in
   const n = board().length;
@@ -709,8 +740,13 @@ function controls() {
   $('late').hidden = !(S.step === 'cards' && S.wait && S.stack > 0 && h === 2 && (n === 0 || n > 2));
   $('won').textContent = m(S.pot); $('opps').textContent = S.opps;
   const l = T.seats(S.seats);
-  btns('seat', l.map(x => [x, T.plain(x, S.seats)]), S.seat); btns('seats', [2, 3, 4, 5, 6, 7, 8, 9].map(x => [x, x]), S.seats); btns('style', Object.entries(T.STYLES).map(([k, v]) => [k, v.n]), S.style);
-  $('sum').textContent = `Seat: ${T.plain(S.seat, S.seats).toLowerCase()}. ${S.seats} players. ${m(S.stack)} chips. Big blind ${m(S.bb)}.`;
+  btns('seat', l.map(x => [x, T.plain(x, S.seats)]), S.seat); btns('seats', [2, 3, 4, 5, 6, 7, 8, 9].map(x => [x, x]), S.seats); btns('style', Object.entries(T.STYLES).filter(([k]) => !T.MODES[k]).map(([k, v]) => [k, v.n]), S.style);
+  const one = S.style !== 'unknown', mk = Object.keys(T.MODES).map(k => `<button type="button" data-m="${k}" class="${!one && k === S.mode ? 'on' : ''}" aria-pressed="${!one && k === S.mode}">${T.STYLES[k].n}</button>`).join('');
+  document.querySelectorAll('.modes').forEach(e => { e.innerHTML = mk; });
+  document.querySelectorAll('.about').forEach(e => { e.textContent = one ? `Using one player’s type instead: ${T.STYLES[S.style].n}. Tap a mode to go back.` : T.MODES[S.mode]; });
+  if (S.step === 'setup' && !shown.startsWith('setup')) openSetup();
+  $('undo').style.display = S.step === 'setup' && !hist.length ? 'none' : '';
+  $('sum').textContent = `Seat: ${T.plain(S.seat, S.seats).toLowerCase()}. ${S.seats} players. ${m(S.stack)} chips. Blinds ${m(S.sb)}/${m(S.bb)}. Playing against: ${T.STYLES[eff()].n.toLowerCase()}.`;
   const key = S.step + n + h; if (shown && key !== shown && (S.step !== 'cards' || n > 2 || h < 2 || !n)) scrollTo(0, 0); shown = key;
 }
 // The moves you can make, with the suggested one in gold
@@ -748,7 +784,7 @@ function setBet(x) { // they bet or raised to x
   const all = x === 'all', prior = S.pot - S.call, put = already();
   if (S.base && over()) { S.call = r2(Math.min(S.stack, all ? S.stack : x - S.mine)); S.pot = r2(S.base + S.mine + S.call - S.theirs); }
   else if (post()) { S.call = all ? S.stack : +x; S.pot = r2(prior + S.call); }
-  else { const to = all ? S.stack + put : +x; S.call = r2(to - put); S.pot = r2(1.5 * S.bb + (S.ante ? S.bb : 0) + to); }
+  else { const to = all ? S.stack + put : +x; S.call = r2(to - put); S.pot = r2(S.sb + S.bb + (S.ante ? S.bb : 0) + to); }
 }
 function finish(k) { const was = JSON.stringify(S); if (k === 'won') S.stack = r2(S.stack + S.pot); if (k === 'split') S.stack = r2(S.stack + S.pot / (S.opps + 1)); newHand(); hist[hist.length - 1] = was; }
 function choose(k, v) {
@@ -763,15 +799,16 @@ function choose(k, v) {
   else if (k === 'size') { setBet(v === 'all' ? v : +v); S.step = 'move'; }
   else if (k === 'style') S.style = v;
   else {
-    const old = T.posted(S.seat, S.bb);
+    const old = blind();
     if (k === 'seats') S.seats = +v; else S.seat = v;
     if (!T.seats(S.seats).includes(S.seat)) S.seat = S.seats > 2 ? 'BTN' : 'SB';
-    S.ip = S.seat === 'BTN' || S.seat === 'CO' || S.seats === 2 && S.seat === 'SB'; chart = S.seat;
-    if (!post() && !S.wait && !over()) { S.stack = r2(S.stack + old - T.posted(S.seat, S.bb)); prefill(); }
+    S.ip = lastToAct(); chart = S.seat;
+    if (!post() && !S.wait && !over()) { S.stack = r2(S.stack + old - blind()); prefill(); }
   }
   draw();
 }
 for (const k of ['act', 'where', 'size', 'seat', 'seats', 'style']) $(k).addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) choose(k, t.dataset.v); });
+document.querySelectorAll('.modes').forEach(e => e.addEventListener('click', ev => { const t = ev.target.closest('[data-m]'); if (!t) return; push(); S.mode = t.dataset.m; S.style = 'unknown'; draw(); }));
 $('after').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) answer(t.dataset.v); });
 $('cont').onclick = () => { push(); S.step = 'move'; draw(); };
 $('late').onclick = () => {
@@ -790,20 +827,42 @@ $('mineok').onclick = own; $('mine').addEventListener('keydown', e => { if (e.ke
 $('form').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); } });
 for (const k of NUM) {
   $(k).addEventListener('focus', e => e.target.select());
-  $(k).addEventListener('input', e => { const old = S[k]; S[k] = Math.max(0, parseFloat(e.target.value) || 0); if (k === 'call') S.pot = r2(S.pot + S.call - old); if (k === 'bb' && !S.bb) S.bb = 1; if (k === 'bb' && !post() && !over()) prefill(); draw(k); });
+  $(k).addEventListener('input', e => { const old = S[k]; S[k] = Math.max(0, parseFloat(e.target.value) || 0); if (k === 'call') S.pot = r2(S.pot + S.call - old); if (k === 'bb' && !S.bb) S.bb = 1; if (k === 'bb' && S.sb === old / 2) S.sb = S.bb / 2; if ((k === 'bb' || k === 'sb') && !post() && !over()) prefill(); draw(k); });
 }
 for (const k of ['ip', 'live', 'ante', 'icm']) $(k).addEventListener('change', e => { S[k] = e.target.checked; if (!post() && !S.wait && !over() && (k === 'live' || k === 'ante')) prefill(); draw(); });
 $('typed').addEventListener('change', e => { const x = [...new Set(P.parse(e.target.value))].slice(0, 7); if (x.length < 2) return; push(); const b = board().length; S.cards = [...x, ...Array(7 - x.length).fill(null)]; S.sel = nextSel(); street(b); S.step = dealt(); e.target.value = ''; draw(); });
 
+// ---------- setup, before the first hand ----------
+let G = {};
+function setupButtons() {
+  const l = T.seats(G.seats); if (!l.includes(G.seat)) G.seat = G.seats > 2 ? 'BTN' : 'SB';
+  btns('gseats', [2, 3, 4, 5, 6, 7, 8, 9].map(x => [x, x]), G.seats); btns('gseat', l.map(x => [x, T.plain(x, G.seats)]), G.seat);
+}
+function openSetup() {
+  G = { seats: S.seats, seat: S.seat }; const v = S.game ? [S.buyin, S.sb, S.bb] : ['', '', ''];
+  ['gbuy', 'gsb', 'gbb'].forEach((k, i) => { $(k).value = v[i]; }); $('gerr').textContent = '';
+  $('gwhy').textContent = S.bust ? 'You are out of chips. If you buy in again, enter it here.' : 'Everything is worked out from these, so match them to your real game.'; setupButtons();
+}
+for (const [id, k] of [['gseats', 'seats'], ['gseat', 'seat']]) $(id).addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) { G[k] = k === 'seats' ? +t.dataset.v : t.dataset.v; setupButtons(); } });
+$('gsb').addEventListener('change', () => { const x = parseFloat($('gsb').value); if (x > 0 && !$('gbb').value) $('gbb').value = r2(x * 2); });
+$('gstart').onclick = () => {
+  const [buy, sb, bb] = ['gbuy', 'gsb', 'gbb'].map(k => parseFloat($(k).value));
+  const bad = !(buy > 0) ? ['gbuy', 'Enter your buy-in.'] : !(sb >= 0) ? ['gsb', 'Enter the small blind.'] : !(bb > 0) ? ['gbb', 'Enter the big blind.'] : sb > bb ? ['gbb', 'The big blind can’t be smaller than the small blind.'] : buy < bb ? ['gbuy', 'Your buy-in has to be at least one big blind.'] : null;
+  if (bad) { $('gerr').textContent = bad[1]; $(bad[0]).focus(); return; }
+  push(); if (!S.bust) S.spent = 0;
+  Object.assign(S, { game: true, bust: false, buyin: buy, stack: buy, sb, bb, seats: G.seats, seat: G.seat }); deal(); draw();
+};
+$('newgame').onclick = () => { push(); S.bust = false; S.step = 'setup'; $('setup').open = false; draw(); };
+
 // ---------- the bot ----------
 const brief = () => {
   const n = l => l.map(P.name).join(' '), b = board();
-  return JSON.stringify({ my_cards: n(hero()) || 'none yet', board: n(b) || 'none yet', street: b.length < 3 ? 'before the flop' : ['flop', 'turn', 'river'][b.length - 3], app_step: S.step, what_others_did: S.act, to_call: S.call, pot: S.pot, my_chips: S.stack, big_blind: S.bb, players_at_table: S.seats, opponents_in_hand: S.opps, my_seat: T.plain(S.seat, S.seats), main_opponent: T.STYLES[S.style].n, act_last: S.ip, app_result: hero().length === 2 && last ? last : 'needs two cards first', example_hand: !!S.demo });
+  return JSON.stringify({ my_cards: n(hero()) || 'none yet', board: n(b) || 'none yet', street: b.length < 3 ? 'before the flop' : ['flop', 'turn', 'river'][b.length - 3], app_step: S.step, what_others_did: S.act, to_call: S.call, pot: S.pot, my_chips: S.stack, buy_in: S.buyin, small_blind: S.sb, big_blind: S.bb, players_at_table: S.seats, opponents_in_hand: S.opps, my_seat: T.plain(S.seat, S.seats), opponents_are: T.STYLES[eff()].n, act_last: S.ip, app_result: hero().length === 2 && last ? last : 'needs two cards first', example_hand: !!S.demo });
 };
 const ACTS = { everyone_folded: 'fold', one_called: 'limp', several_called: 'limp2', raised: 'raise', reraised_me: 'three', raised_again: 'four', nobody_bet: 'check', bet: 'bet', raised_my_bet: 'raised' };
 const setHand = {
   name: 'set_hand', description: 'Fill in or update the hand in the app. Give only what changed. Cards look like "Ah Kd" (ranks 2-9 T J Q K A, suits c d h s). board is the whole board so far. Returns the new odds and suggestion.',
-  inputSchema: { type: 'object', properties: { new_hand: { type: 'boolean', description: 'true to clear the last hand first' }, my_cards: { type: 'string' }, board: { type: 'string' }, what_others_did: { type: 'string', enum: Object.keys(ACTS) }, to_call: { type: 'number', description: 'chips I must add to call' }, pot: { type: 'number', description: 'total pot including their bet' }, my_chips: { type: 'number' }, big_blind: { type: 'number' }, opponents: { type: 'integer' }, players_at_table: { type: 'integer' }, seat: { type: 'string', enum: T.SEATS }, opponent_type: { type: 'string', enum: Object.keys(T.STYLES) } } },
+  inputSchema: { type: 'object', properties: { new_hand: { type: 'boolean', description: 'true to clear the last hand first' }, my_cards: { type: 'string' }, board: { type: 'string' }, what_others_did: { type: 'string', enum: Object.keys(ACTS) }, to_call: { type: 'number', description: 'chips I must add to call' }, pot: { type: 'number', description: 'total pot including their bet' }, my_chips: { type: 'number' }, small_blind: { type: 'number' }, big_blind: { type: 'number' }, opponents: { type: 'integer' }, players_at_table: { type: 'integer' }, seat: { type: 'string', enum: T.SEATS }, table_level: { type: 'string', enum: Object.keys(T.MODES), description: 'how good the players are: bots = really bad, mid = intermediate, good = pretty good' }, opponent_type: { type: 'string', enum: Object.keys(T.STYLES).filter(k => !T.MODES[k]), description: 'only if one player stands out' } } },
   execute(q) {
     const me = q.my_cards ? P.parse(q.my_cards) : null, bd = q.board !== undefined ? P.parse(q.board) : null, was = JSON.stringify(S);
     if (me && me.length !== 2) throw new Error('my_cards needs exactly two cards'); if (bd && ![0, 3, 4, 5].includes(bd.length)) throw new Error('board needs 0, 3, 4 or 5 cards');
@@ -812,13 +871,13 @@ const setHand = {
     if (new Set(all).size !== all.length) { S = JSON.parse(was); draw(); throw new Error('the same card appears twice'); }
     const n = board().length; S.demo = false;
     if (q.players_at_table >= 2 && q.players_at_table <= 9) S.seats = q.players_at_table;
-    if (q.big_blind > 0) S.bb = q.big_blind; if (q.seat && T.seats(S.seats).includes(q.seat)) { S.seat = q.seat; S.ip = ['BTN', 'CO'].includes(q.seat); }
+    if (q.big_blind > 0) { S.bb = q.big_blind; S.sb = S.bb / 2; } if (q.small_blind >= 0 && q.small_blind <= S.bb) S.sb = q.small_blind; if (q.seat && T.seats(S.seats).includes(q.seat)) { S.seat = q.seat; S.ip = lastToAct(); }
     if (!T.seats(S.seats).includes(S.seat)) S.seat = S.seats > 2 ? 'BTN' : 'SB';
     if (me) S.cards.splice(0, 2, ...me); if (bd) { S.cards.splice(2, 5, ...bd, ...Array(5 - bd.length).fill(null)); street(n); } S.sel = nextSel();
-    if (q.opponents) S.opps = Math.max(1, Math.min(S.seats - 1, q.opponents)); if (T.STYLES[q.opponent_type]) S.style = q.opponent_type;
+    if (q.opponents) S.opps = Math.max(1, Math.min(S.seats - 1, q.opponents)); if (T.MODES[q.table_level]) { S.mode = q.table_level; S.style = 'unknown'; } if (T.STYLES[q.opponent_type] && !T.MODES[q.opponent_type]) S.style = q.opponent_type;
     const a = ACTS[q.what_others_did], ok = post() ? ['check', 'bet', 'raised'] : ['fold', 'limp', 'limp2', 'raise', 'three', 'four'];
     if (a && ok.includes(a)) { S.act = a === 'raise' ? (['BTN', 'SB', 'BB'].includes(S.seat) ? 'late' : 'early') : a; S.wait = false; if (a === 'check') { S.pot = r2(S.pot - S.call); S.call = 0; } }
-    if (!post() && (a || q.new_hand || q.seat || q.big_blind)) prefill();
+    if (!post() && (a || q.new_hand || q.seat || q.big_blind || q.small_blind >= 0)) prefill();
     if (q.to_call >= 0) { const d = q.to_call - S.call; S.call = q.to_call; S.pot = r2(S.pot + d); S.wait = false; if (post()) S.act = S.call > 0 ? (S.act === 'raised' ? 'raised' : 'bet') : 'check'; }
     if (q.pot >= 0) S.pot = q.pot; if (q.my_chips >= 0) S.stack = q.my_chips;
     S.pend = null; S.step = a || q.to_call >= 0 ? autoStep() : dealt(); draw(); return JSON.parse(brief());
@@ -884,7 +943,8 @@ $('pros').innerHTML = [
   ['Booth moves Ivey off kings, 2007', '4♠2♠ against K♥K♦ on 3♦7♠6♦. A $300,000 shove into a far smaller pot worked, but it needed folds about 85% of the time. Enjoy it, do not copy it.', 'https://www.pokernews.com/news/2026/01/biggest-bluffs-in-poker-history-50340.htm']
 ].map(([a, b, u]) => `<div><h3>${a}</h3><p>${b} <a href="${u}">Read the hand</a></p></div>`).join('');
 
-const start = d => { let l = null; try { l = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (valid(d)) S = d; else if (valid(l)) S = l; S.step = S.step || autoStep(); chart = S.seat; draw(); };
+const start = d => { let l = null; try { l = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (valid(d)) S = d; else if (valid(l)) S = l; S.step = S.step || autoStep(); if (!T.MODES[S.mode]) S.mode = 'mid'; if (!(S.sb >= 0)) S.sb = S.bb / 2;
+  const old = S.at && Date.now() - S.at > 3 * 36e5; if (old) push(); if (old || !S.game && !hero().length) { S.step = 'setup'; S.bust = false; } chart = S.seat; draw(); };
 const hot = window.claude?.hot; hot?.snapshot?.(() => S);
 hot?.ready ? hot.ready(start) : start(hot?.data);
 }</script></body></html>
